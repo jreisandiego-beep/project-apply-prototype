@@ -29,7 +29,7 @@
 
 /* --- LAYOUT & CONTAINERS --- */
 .container {
-  max-width: 1040px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 36px 24px 72px;
   animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -46,72 +46,6 @@
   min-width: 280px;
 }
 
-/* --- CEST PROGRAM THEME (WARM AMBER / OCHRE) --- */
-.card-cest {
-  border-top: 4px solid #d97706;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 251, 235, 0.55) 0%,
-    rgba(255, 255, 255, 0.78) 28%
-  );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.card-cest:hover {
-  border-color: rgba(217, 119, 6, 0.35);
-  border-top-color: #d97706;
-}
-
-.badge-cest {
-  background-color: #d97706;
-  color: #ffffff;
-}
-
-.btn-cest {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-}
-
-.btn-cest:hover:not(:disabled) {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28);
-}
-
-.status-cest {
-  background-color: rgba(255, 251, 235, 0.9);
-  border: 1px solid #fbbf24;
-  color: #92400e;
-}
-
-.card-cest {
-  border-top: 4px solid #d97706;
-}
-
-.badge-cest {
-  background-color: #d97706;
-  color: #ffffff;
-}
-
-.btn-cest {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  color: #ffffff;
-}
-.btn-cest:hover:not(:disabled) {
-  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
-  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28);
-}
-
-.btn-warning {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-}
-.btn-warning:hover:not(:disabled) {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
-}
-
-/* Subtle stagger for two-column layouts */
 .row > .col:nth-child(2) {
   animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
 }
@@ -131,19 +65,18 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 16px 24px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
   margin-bottom: 28px;
   position: relative;
   z-index: 20;
 }
 
-/* Animated Official Top Accent Ribbon (DOST Blue -> Teal -> Gold) */
 .header-bar::before {
   content: '';
   position: absolute;
@@ -152,7 +85,7 @@ h1 {
   right: 0;
   height: 4px;
   border-radius: 16px 16px 0 0;
-  background: linear-gradient(90deg, #0038A8, #0d9488, #eab308, #0038A8);
+  background: linear-gradient(90deg, #0038A8, #0d9488, #d97706, #0038A8);
   background-size: 200% 200%;
   animation: ribbonFlow 8s ease infinite;
 }
@@ -181,24 +114,24 @@ h1 {
   animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* --- FROSTED GLASS CARDS --- */
+/* --- FROSTED GLASS CARDS & PROGRAM ACCENTS --- */
 .card {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.76);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 16px;
   padding: 28px;
   box-shadow:
     0 4px 20px rgba(15, 23, 42, 0.04),
     0 1px 3px rgba(15, 23, 42, 0.03);
   margin-bottom: 24px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .card:hover {
   box-shadow:
-    0 10px 30px rgba(15, 23, 42, 0.07),
+    0 10px 28px rgba(15, 23, 42, 0.065),
     0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
@@ -208,6 +141,80 @@ h1 {
 
 .card-setup {
   border-top: 4px solid #0d9488;
+}
+
+.card-cest {
+  border-top: 4px solid #d97706;
+}
+
+.card-cest:hover {
+  border-top: 4px solid #d97706;
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.065),
+    0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+/* --- REVISION & FINAL DECISION VISUAL POLISH (NO TOP ACCENT BAR, STATIC ON HOVER) --- */
+.outcome-revision {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 251, 235, 0.78) 0%,
+    rgba(255, 255, 255, 0.88) 34%
+  );
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-top: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.08);
+}
+
+.outcome-accepted {
+  background: linear-gradient(
+    180deg,
+    rgba(236, 253, 245, 0.72) 0%,
+    rgba(255, 255, 255, 0.86) 34%
+  );
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-top: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 12px 30px rgba(5, 150, 105, 0.09);
+}
+
+.outcome-accepted h3 {
+  color: #065f46;
+}
+
+.outcome-rejected {
+  background: linear-gradient(
+    180deg,
+    rgba(254, 242, 242, 0.72) 0%,
+    rgba(255, 255, 255, 0.86) 34%
+  );
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  border-top: 1px solid rgba(239, 68, 68, 0.32);
+  box-shadow: 0 12px 30px rgba(185, 28, 28, 0.08);
+}
+
+.outcome-rejected h3 {
+  color: #991b1b;
+}
+
+.outcome-accepted:hover,
+.outcome-revision:hover,
+.outcome-rejected:hover {
+  transform: none;
+}
+
+.outcome-accepted:hover {
+  border-top: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 12px 30px rgba(5, 150, 105, 0.09);
+}
+
+.outcome-revision:hover {
+  border-top: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.08);
+}
+
+.outcome-rejected:hover {
+  border-top: 1px solid rgba(239, 68, 68, 0.32);
+  box-shadow: 0 12px 30px rgba(185, 28, 28, 0.08);
 }
 
 /* --- FORM INPUTS, SELECTS & CHECKBOXES --- */
@@ -256,6 +263,7 @@ input[type="file"] {
   font-family: inherit;
   font-size: 13px;
   color: #475569;
+  max-width: 100%;
 }
 
 input[type="file"]::file-selector-button {
@@ -278,7 +286,7 @@ input[type="file"]::file-selector-button:hover {
   background-color: #eff6ff;
 }
 
-/* --- BUTTONS WITH SHIMMER & TACTILE FEEDBACK --- */
+/* --- BUTTONS --- */
 .btn {
   position: relative;
   overflow: hidden;
@@ -331,6 +339,24 @@ input[type="file"]::file-selector-button:hover {
   box-shadow: 0 8px 22px rgba(13, 148, 136, 0.28);
 }
 
+.btn-cest {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+}
+.btn-cest:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+}
+.btn-warning:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+}
+
 .btn-danger {
   background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   color: #ffffff;
@@ -358,27 +384,38 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .status-open {
-  background-color: rgba(236, 253, 245, 0.88);
+  background-color: rgba(236, 253, 245, 0.9);
   border: 1px solid #6ee7b7;
+  border-left: 4px solid #059669;
   color: #065f46;
 }
 
 .status-closed {
-  background-color: rgba(254, 242, 242, 0.88);
+  background-color: rgba(254, 242, 242, 0.9);
   border: 1px solid #fca5a5;
+  border-left: 4px solid #dc2626;
   color: #991b1b;
 }
 
 .status-info {
-  background-color: rgba(239, 246, 255, 0.88);
+  background-color: rgba(239, 246, 255, 0.9);
   border: 1px solid #93c5fd;
+  border-left: 4px solid #2563eb;
   color: #1e3a8a;
 }
 
 .status-warning {
-  background-color: rgba(255, 251, 235, 0.92);
+  background-color: rgba(255, 251, 235, 0.94);
   border: 1px solid #fcd34d;
+  border-left: 4px solid #d97706;
   color: #92400e;
+}
+
+.status-cest {
+  background-color: rgba(236, 253, 245, 0.9);
+  border: 1px solid #6ee7b7;
+  border-left: 4px solid #059669;
+  color: #065f46;
 }
 
 .badge {
@@ -398,6 +435,11 @@ input[type="file"]::file-selector-button:hover {
 
 .badge-setup {
   background-color: #0d9488;
+  color: #ffffff;
+}
+
+.badge-cest {
+  background-color: #d97706;
   color: #ffffff;
 }
 

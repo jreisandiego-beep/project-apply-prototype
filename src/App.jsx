@@ -184,7 +184,6 @@ function App() {
   const [siteVisitDateInput, setSiteVisitDateInput] = useState('');
   const [reviewerAltDateInput, setReviewerAltDateInput] = useState('');
 
-  // Exact timestamp comparison for GIA deadline
   const isGiaClosed = giaDeadline ? Date.now() >= giaDeadline.getTime() : false;
 
   const isRevisionStatus = (st) =>
@@ -261,7 +260,6 @@ function App() {
     );
   };
 
-  // --- AUTOMATED TNA VISIT REMINDER CHECKER (DAY BEFORE & HOURS BEFORE) ---
   const checkAndTriggerTnaReminders = async (appsList) => {
     const now = Date.now();
     const oneDayMs = 24 * 60 * 60 * 1000;
@@ -278,13 +276,12 @@ function App() {
 
       const visitMs = new Date(app.site_visit_date).getTime();
       const diffMs = visitMs - now;
-      if (diffMs <= 0) continue; // Visit already passed
+      if (diffMs <= 0) continue;
 
       const businessName = app.users?.business_name || app.applicant_email;
       const visitFormatted = formatDateTime(app.site_visit_date);
       const address = app.users?.business_address || 'No address listed';
 
-      // 1. Day-before reminder (between 24 hours and 4 hours prior)
       if (diffMs <= oneDayMs && diffMs > fourHoursMs && !app.reminder_24h_sent) {
         await notifyReviewers(
           'SETUP',
@@ -293,7 +290,6 @@ function App() {
         await supabase.from('applications').update({ reminder_24h_sent: true }).eq('id', app.id);
       }
 
-      // 2. Hours-before reminder on the exact day (within 4 hours prior)
       if (diffMs <= fourHoursMs && !app.reminder_3h_sent) {
         const hrsLeft = Math.max(1, Math.round(diffMs / (60 * 60 * 1000)));
         await notifyReviewers(
@@ -305,7 +301,6 @@ function App() {
     }
   };
 
-  // Generate downloadable .ics calendar file for reviewers
   const downloadTnaCalendarInvite = (app) => {
     if (!app?.site_visit_date) return;
     const start = new Date(app.site_visit_date);
@@ -408,7 +403,6 @@ function App() {
     if (data?.deadline) {
       const parsed = new Date(data.deadline);
       setGiaDeadline(parsed);
-      // Pre-fill input in local YYYY-MM-DDTHH:mm format
       const localIso = new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000)
         .toISOString()
         .slice(0, 16);
@@ -768,7 +762,6 @@ function App() {
       return alert("No active draft found to submit.");
     }
 
-    // Enforce 45-day hard compliance cutoff if resubmitting a revision
     if (isRevisionStatus(appData.status) && appData.compliance_45d_deadline) {
       if (Date.now() > new Date(appData.compliance_45d_deadline).getTime()) {
         return alert("The 45-day final compliance period has expired. You can no longer submit revisions for this application.");
@@ -895,7 +888,6 @@ function App() {
       return alert("Invalid date/time selected.");
     }
 
-    // Store as ISO UTC string so exact local time is preserved in Supabase timestamptz
     const isoDeadline = parsedLocal.toISOString();
     const { error } = await supabase.from('system_settings').upsert({ id: 1, deadline: isoDeadline });
     if (error) return alert("Failed to update GIA deadline: " + error.message);
@@ -1001,7 +993,6 @@ function App() {
 
     const updatePayload = { status: decision };
 
-    // Calculate 20-day standard compliance period and 45-day final compliance deadline
     if (isReturningForRevision) {
       const now = new Date();
       const day20 = new Date(now.getTime() + 20 * 24 * 60 * 60 * 1000);
@@ -1087,8 +1078,8 @@ function App() {
       <div className={`status-banner ${isExpired ? 'status-closed' : 'status-warning'}`} style={{ marginTop: '14px' }}>
         <h4 style={{ marginTop: 0, marginBottom: '6px' }}>
           {isExpired
-            ? '⛔ 45-Day Final Compliance Period Expired'
-            : '⚠ Returned for Revision — Compliance Schedule'}
+            ? '45-Day Final Compliance Period Expired'
+            : 'Returned for Revision — Compliance Schedule'}
         </h4>
         <div style={{ fontSize: '13.5px' }}>
           <div>
@@ -1122,17 +1113,17 @@ function App() {
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {hasPhase1 && (
             <a href={app.phase1_comments_url} target="_blank" rel="noreferrer" className="doc-link">
-              📥 Download Phase 1 Evaluation / Instructions (PDF)
+              Download Phase 1 Evaluation / Instructions (PDF)
             </a>
           )}
           {hasPhase2 && (
             <a href={app.phase2_comments_url} target="_blank" rel="noreferrer" className="doc-link">
-              📥 Download Phase 2 Final Evaluation Feedback (PDF)
+              Download Phase 2 Final Evaluation Feedback (PDF)
             </a>
           )}
           {hasLegacyOrGia && (
             <a href={app.reviewer_comments_url} target="_blank" rel="noreferrer" className="doc-link">
-              📥 Download Reviewer Evaluation / Revision Notes (PDF)
+              Download Reviewer Evaluation / Revision Notes (PDF)
             </a>
           )}
         </div>
@@ -1285,7 +1276,7 @@ function App() {
             </div>
           </div>
 
-          <div className="col status-banner status-open" style={{ textAlign: "center", marginBottom: 0 }}>
+          <div className="col status-banner status-cest" style={{ textAlign: "center", marginBottom: 0 }}>
             <strong>CEST: OPEN YEAR-ROUND</strong>
             <div style={{ fontSize: "13px", marginTop: "4px" }}>
               Community Empowerment Grants
@@ -1414,7 +1405,7 @@ function App() {
             </div>
 
             <div className="col card card-cest">
-              <div className="status-banner status-open">
+              <div className="status-banner status-cest">
                 <strong>Status: OPEN YEAR-ROUND</strong><br />
                 Community S&T Intervention Grant
               </div>
@@ -1460,7 +1451,7 @@ function App() {
           </div>
         )}
         {selectedProgram === 'CEST' && (
-          <div className="status-banner status-open">
+          <div className="status-banner status-cest">
             <strong>CEST Status: OPEN YEAR-ROUND</strong> | Community Empowerment thru Science & Technology
           </div>
         )}
@@ -1474,8 +1465,8 @@ function App() {
 
         {/* Compliance Period Banner & Feedback when Returned for Revision */}
         {isRevisionStatus(status) && (
-          <div className={`card ${cardAccentClass}`}>
-            <h3 style={{ marginTop: 0, color: "#b45309" }}>⚠ Application Returned for Revision</h3>
+          <div className="card outcome-revision">
+            <h3 style={{ marginTop: 0, color: "#b45309" }}>Application Returned for Revision</h3>
             <p style={{ margin: "0 0 8px 0", fontSize: "14px", color: "#475569" }}>
               Please review the evaluator's comments below, update the necessary PDFs, and re-submit before the compliance deadline.
             </p>
@@ -1498,30 +1489,30 @@ function App() {
         {/* Phase 2 Approved Banner with Two-Way Site Visit Confirmation / Reschedule */}
         {selectedProgram === 'SETUP' && (status === 'phase2_draft' || status === 'phase2_revision') && (
           <div className="card card-setup">
-            <h3 style={{ marginTop: 0, color: "#0f766e" }}>✓ Phase 1 Approved — Technology Needs Assessment (TNA) Site Visit</h3>
+            <h3 style={{ marginTop: 0, color: "#0f766e" }}>Phase 1 Approved — Technology Needs Assessment (TNA) Site Visit</h3>
 
             {appData?.site_visit_date && (
               <div className="doc-row">
                 <div style={{ marginBottom: "6px" }}>
-                  <strong>📅 Scheduled TNA Site Visit:</strong> {formatDateTime(appData.site_visit_date)}
+                  <strong>Scheduled TNA Site Visit:</strong> {formatDateTime(appData.site_visit_date)}
                 </div>
                 <div style={{ fontSize: "13px", color: "#475569", marginBottom: "12px" }}>
                   <strong>Site Location:</strong> {userProfile?.business_address || "Not set (update in ☰ menu)"}
                 </div>
 
                 {appData.site_visit_status === 'confirmed' && (
-                  <span className="badge badge-setup">✓ Schedule Confirmed</span>
+                  <span className="badge badge-setup">Schedule Confirmed</span>
                 )}
 
                 {appData.site_visit_status === 'reschedule_requested' && (
                   <div className="status-banner status-warning" style={{ marginBottom: 0 }}>
-                    <strong>⏳ Reschedule Requested:</strong> Waiting for DOST reviewer to confirm your proposed date ({appData.proposed_site_visit_date ? formatDateTime(appData.proposed_site_visit_date) : ''}).
+                    <strong>Reschedule Requested:</strong> Waiting for DOST reviewer to confirm your proposed date ({appData.proposed_site_visit_date ? formatDateTime(appData.proposed_site_visit_date) : ''}).
                   </div>
                 )}
 
                 {(!appData.site_visit_status || appData.site_visit_status === 'pending_confirmation') && (
                   <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-                    <button onClick={handleConfirmSiteVisit} className="btn btn-setup">✓ Confirm Schedule</button>
+                    <button onClick={handleConfirmSiteVisit} className="btn btn-setup">Confirm Schedule</button>
                     <button onClick={() => setShowRescheduleForm(!showRescheduleForm)} className="btn btn-secondary">Request Reschedule</button>
                   </div>
                 )}
@@ -1574,7 +1565,7 @@ function App() {
               {isRevisionStatus(status) ? (
                 <span className="badge" style={{ backgroundColor: "#f59e0b", color: "#ffffff" }}>Revision Mode</span>
               ) : (status === 'draft' || status === 'phase2_draft') && (
-                <span className="badge badge-setup">✓ Saved as Draft</span>
+                <span className="badge badge-setup">Saved as Draft</span>
               )}
             </div>
 
@@ -1636,7 +1627,7 @@ function App() {
                       <span style={{ color: "#475569", fontSize: "13px", fontStyle: "italic" }}>
                         {getFileNameFromUrl(uploadedDocs[doc], doc)}
                       </span>
-                      <a href={uploadedDocs[doc]} target="_blank" rel="noreferrer" className="doc-link">📄 View PDF</a>
+                      <a href={uploadedDocs[doc]} target="_blank" rel="noreferrer" className="doc-link">View PDF</a>
                       <button onClick={() => handleDocDelete(doc)} className="btn btn-danger" style={{ padding: "6px 12px", fontSize: "12px" }}>Remove</button>
                     </div>
                   ) : (
@@ -1682,7 +1673,7 @@ function App() {
                   {miscFiles.map((item, idx) => (
                     <div key={`${item.url}_${idx}`} style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                       <span style={{ color: "#475569", fontSize: "13px", fontStyle: "italic" }}>{item.name}</span>
-                      <a href={item.url} target="_blank" rel="noreferrer" className="doc-link">📄 View PDF</a>
+                      <a href={item.url} target="_blank" rel="noreferrer" className="doc-link">View PDF</a>
                       <button onClick={() => handleMiscDelete(idx)} className="btn btn-danger" style={{ padding: "6px 12px", fontSize: "12px" }}>
                         Remove
                       </button>
@@ -1728,7 +1719,17 @@ function App() {
 
         {/* Submitted / Pending / Final Result View */}
         {(status === 'pending' || status === 'phase2_pending' || status === 'accepted' || status === 'rejected') && (
-          <div className={`card ${cardAccentClass}`}>
+          <div
+            className={`card ${
+              status === 'pending' || status === 'phase2_pending'
+                ? cardAccentClass
+                : status === 'accepted'
+                  ? 'outcome-accepted'
+                  : status === 'rejected'
+                    ? 'outcome-rejected'
+                    : ''
+            }`}
+          >
             <h3 style={{ marginTop: 0 }}>
               {selectedProgram} Application Status:{' '}
               {status === 'phase2_pending'
@@ -1738,7 +1739,7 @@ function App() {
 
             {selectedProgram === 'SETUP' && appData?.site_visit_date && (
               <div className="status-banner status-open">
-                <strong>📅 Scheduled TNA Site Visit:</strong> {formatDateTime(appData.site_visit_date)}
+                <strong>Scheduled TNA Site Visit:</strong> {formatDateTime(appData.site_visit_date)}
               </div>
             )}
 
@@ -1772,7 +1773,7 @@ function App() {
                   </span>
                 ) : (
                   <a key={docName} href={url} target="_blank" rel="noreferrer" className="doc-link">
-                    📄 View {docName}
+                    View {docName}
                   </a>
                 )
               ))}
@@ -1784,7 +1785,7 @@ function App() {
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "16px" }}>
                   {miscFiles.map((item, idx) => (
                     <a key={`${item.url}_${idx}`} href={item.url} target="_blank" rel="noreferrer" className="doc-link">
-                      📎 {item.name}
+                      {item.name}
                     </a>
                   ))}
                 </div>
@@ -1890,15 +1891,13 @@ function App() {
               <strong>Business / Plant / Office Address:</strong> {selectedApp.users?.business_address || "Not provided"}
             </p>
 
-            {/* Compliance Period Status for Reviewer */}
             {renderComplianceBanner(selectedApp)}
 
-            {/* Site Visit Status, Calendar Reminder & Reschedule Handling Box */}
             {selectedApp.site_visit_date && (
               <div className={`status-banner ${selectedApp.site_visit_status === 'reschedule_requested' ? 'status-warning' : 'status-open'}`}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
                   <div>
-                    <strong>📅 Scheduled TNA Site Visit:</strong> {formatDateTime(selectedApp.site_visit_date)}{' '}
+                    <strong>Scheduled TNA Site Visit:</strong> {formatDateTime(selectedApp.site_visit_date)}{' '}
                     <strong>
                       ({selectedApp.site_visit_status === 'confirmed'
                         ? 'CONFIRMED BY APPLICANT'
@@ -1907,7 +1906,7 @@ function App() {
                           : 'AWAITING APPLICANT CONFIRMATION'})
                     </strong>
                     <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                      🔔 Automated email reminders armed for <strong>1 day before</strong> and <strong>hours before</strong> visit.
+                      Automated email reminders armed for <strong>1 day before</strong> and <strong>hours before</strong> visit.
                     </div>
                   </div>
                   <button
@@ -1916,7 +1915,7 @@ function App() {
                     className="btn btn-secondary"
                     style={{ fontSize: "12px", padding: "7px 12px" }}
                   >
-                    📆 Add to Calendar (.ics)
+                    Add to Calendar (.ics)
                   </button>
                 </div>
 
@@ -1933,7 +1932,7 @@ function App() {
                       className="btn btn-setup"
                       style={{ marginBottom: "12px" }}
                     >
-                      ✓ Approve Proposed Date
+                      Approve Proposed Date
                     </button>
                     <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
                       <span style={{ fontSize: "13px" }}>Or set an alternative date:</span>
@@ -1966,7 +1965,7 @@ function App() {
                   </span>
                 ) : (
                   <a key={docName} href={url} target="_blank" rel="noreferrer" className="doc-link">
-                    📄 View {docName}
+                    View {docName}
                   </a>
                 )
               ))}
@@ -1978,7 +1977,7 @@ function App() {
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "20px" }}>
                   {appMiscFiles.map((item, idx) => (
                     <a key={`${item.url}_${idx}`} href={item.url} target="_blank" rel="noreferrer" className="doc-link">
-                      📎 {item.name}
+                      {item.name}
                     </a>
                   ))}
                 </div>
@@ -2000,7 +1999,7 @@ function App() {
                 {isSetupPhase1Pending && (
                   <div className="status-banner status-open">
                     <label style={{ display: "block", fontWeight: 600, marginBottom: "6px" }}>
-                      📅 Schedule TNA Site Visit (Required if Approving Phase 1):
+                      Schedule TNA Site Visit (Required if Approving Phase 1):
                     </label>
                     <input
                       type="datetime-local"
@@ -2030,7 +2029,7 @@ function App() {
                     </span>
                     {commentPreviewUrl && (
                       <a href={commentPreviewUrl} target="_blank" rel="noreferrer" className="doc-link">
-                        📄 View PDF
+                        View PDF
                       </a>
                     )}
                     <button
@@ -2159,12 +2158,12 @@ function App() {
             {giaApps.length === 0 && <p style={{ color: "#64748b" }}>No GIA applications in this folder.</p>}
             {giaApps.map(app => (
               <div key={app.id} onClick={() => setSelectedApp(app)} className="app-list-item">
-                <strong>📁 {app.users?.business_name || "Unknown Entity"}</strong>
+                <strong>{app.users?.business_name || "Unknown Entity"}</strong>
                 {app.gia_project_type && <span style={{ fontSize: "12px", marginLeft: "6px", color: "#0038A8" }}>({app.gia_project_type})</span>}
                 <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>{app.applicant_email}</div>
                 {isRevisionStatus(app.status) && app.compliance_45d_deadline && (
                   <div style={{ fontSize: "11.5px", color: "#b45309", marginTop: "4px", fontWeight: 600 }}>
-                    ⏳ 20d: {formatDateTime(app.compliance_20d_deadline)} | Max 45d: {formatDateTime(app.compliance_45d_deadline)}
+                    20d: {formatDateTime(app.compliance_20d_deadline)} | Max 45d: {formatDateTime(app.compliance_45d_deadline)}
                   </div>
                 )}
               </div>
@@ -2181,7 +2180,7 @@ function App() {
                 className="app-list-item"
                 style={app.site_visit_status === 'reschedule_requested' ? { borderColor: "#f59e0b", borderWidth: "2px" } : undefined}
               >
-                <strong>📁 {app.users?.business_name || "Unknown Business"}</strong>
+                <strong>{app.users?.business_name || "Unknown Business"}</strong>
                 {(app.status === 'pending' || app.status === 'phase1_revision') && (
                   <span style={{ fontSize: "12px", marginLeft: "6px", color: "#0038A8", fontWeight: 600 }}>(Phase 1)</span>
                 )}
@@ -2191,14 +2190,14 @@ function App() {
                 <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>{app.applicant_email}</div>
                 {app.site_visit_date && (
                   <div style={{ fontSize: "12px", color: app.site_visit_status === 'reschedule_requested' ? "#b45309" : "#0f766e", marginTop: "4px", fontWeight: 600 }}>
-                    📅 Site Visit: {formatDateTime(app.site_visit_date)}
-                    {app.site_visit_status === 'reschedule_requested' && ' — ⚠ RESCHEDULE REQUESTED'}
-                    {app.site_visit_status === 'confirmed' && ' — ✓ Confirmed'}
+                    Site Visit: {formatDateTime(app.site_visit_date)}
+                    {app.site_visit_status === 'reschedule_requested' && ' — RESCHEDULE REQUESTED'}
+                    {app.site_visit_status === 'confirmed' && ' — Confirmed'}
                   </div>
                 )}
                 {isRevisionStatus(app.status) && app.compliance_45d_deadline && (
                   <div style={{ fontSize: "11.5px", color: "#b45309", marginTop: "4px", fontWeight: 600 }}>
-                    ⏳ 20d: {formatDateTime(app.compliance_20d_deadline)} | Max 45d: {formatDateTime(app.compliance_45d_deadline)}
+                    20d: {formatDateTime(app.compliance_20d_deadline)} | Max 45d: {formatDateTime(app.compliance_45d_deadline)}
                   </div>
                 )}
               </div>
@@ -2210,11 +2209,11 @@ function App() {
             {cestApps.length === 0 && <p style={{ color: "#64748b" }}>No CEST applications in this folder.</p>}
             {cestApps.map(app => (
               <div key={app.id} onClick={() => setSelectedApp(app)} className="app-list-item">
-                <strong>📁 {app.users?.business_name || "Unknown Organization"}</strong>
+                <strong>{app.users?.business_name || "Unknown Organization"}</strong>
                 <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>{app.applicant_email}</div>
                 {isRevisionStatus(app.status) && app.compliance_45d_deadline && (
                   <div style={{ fontSize: "11.5px", color: "#b45309", marginTop: "4px", fontWeight: 600 }}>
-                    ⏳ 20d: {formatDateTime(app.compliance_20d_deadline)} | Max 45d: {formatDateTime(app.compliance_45d_deadline)}
+                    20d: {formatDateTime(app.compliance_20d_deadline)} | Max 45d: {formatDateTime(app.compliance_45d_deadline)}
                   </div>
                 )}
               </div>
